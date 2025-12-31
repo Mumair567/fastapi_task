@@ -1,7 +1,12 @@
 from fastapi import FastAPI,HTTPException
 from models.schema import Add_Book,get_book
+from dotenv import load_dotenv
+import os
+load_dotenv()
 import asyncio
-import http
+import httpx
+API_KEY = os.getenv("Weather_API_KEY")
+BASE_URL = os.getenv("WEATHERAPI_BASE_URL")
 app=FastAPI()
 
 @app.get("/")
@@ -48,3 +53,21 @@ async def add_book(book: Add_Book):
         return new_book
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"An error occurred")
+# weather api
+@app.get("/weather/{city_name}")
+
+async def city_weather(city:str):
+    async with httpx.AsyncClient() as client:
+        try:
+            if not API_KEY:
+                raise HTTPException(status_code=500,detail=f"API key failed")
+
+            response = await client.get(f"{BASE_URL}/current.json",params={"key": API_KEY, "q": city})
+            data = response.json()
+            return data
+        
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"API request failed:")
+
+
+
