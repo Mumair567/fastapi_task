@@ -1,7 +1,7 @@
-from pydantic import BaseModel
+from pydantic import BaseModel,Field
 
 class Add_Book(BaseModel):
-    title:str
+    title:str=Field(min_length=50)
     author:str
     year:int
 
